@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CreateAlunoSchema",
+  "type": "object",
+  "properties": {
+    "nome": { "type": "string" },
+    "email": { "type": "string" },
+    "password": { "type": "string" },
+    "cpf": { "type": "string" },
+    "categoria_cnh": { "type": "string" }
+  },
+  "required": ["nome", "email", "password", "cpf", "categoria_cnh"]
+}

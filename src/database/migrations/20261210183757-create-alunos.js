@@ -10,17 +10,15 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER,
       },
-      name: {
+      nome: {
         allowNull: false,
         type: Sequelize.STRING,
       },
-
       email: {
         allowNull: false,
         type: Sequelize.STRING,
         unique: true,
       },
-
       password_hash: {
         allowNull: false,
         type: Sequelize.STRING,
@@ -43,6 +41,6 @@ module.exports = {
   },
 
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable("users");
+    await queryInterface.dropTable("alunos");
   },
 };

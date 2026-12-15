@@ -1,25 +1,36 @@
 const { Router } = require("express");
 const UserController = require("./app/controllers/UserController");
-const routes = new Router();
-const schemaValidator = require("./app/middlewares/shcemaValidator");
-const userSchema = require("./schema/create.user.schema.json");
-const authSchema = require("./schema/auth.schema.json");
 const AuthenticationController = require("./app/controllers/AuthenticationController");
-const AuthenticationMiddleware = require("./app/middlewares/authentication");
 
-routes.get("/", (req, res) => {
-  return res.send({ message: "Connected with sucess!" });
-});
+const verifyJwt = require("./app/middlewares/authentication");
+const schemaValidator = require("./app/middlewares/schemaValidator");
 
-// routes.post("/user", schemaValidator(userSchema), UserController.create);
-// routes.post(
-//   "/auth",
-//   schemaValidator(authSchema),
-//   AuthenticationController.authenticate,
-// );
+const createAlunoSchema = require("./schema/create.aluno.schema.json");
+const authSchema = require("./schema/auth.schema.json");
 
-// routes.use(AuthenticationMiddleware);
-// routes.put("/user", UserController.update);
-// routes.delete("/user", UserController.delete);
-// routes.get("/user-profile", UserController.userProfile);
+const routes = new Router();
+
+// Rotas públicas
+routes.post(
+  "/alunos",
+  schemaValidator(createAlunoSchema),
+  UserController.create,
+);
+
+routes.post(
+  "/sessions",
+  schemaValidator(authSchema),
+  AuthenticationController.authenticate,
+);
+
+// Rotas autenticadas (exigem Bearer Token)
+routes.use(verifyJwt);
+
+routes.get("/alunos/perfil", UserController.userProfile);
+routes.put("/alunos", UserController.update);
+routes.delete("/alunos", UserController.delete);
+
+routes.get("/alunos/trajetoria", UserController.trajectory);
+routes.patch("/alunos/etapa", UserController.advanceStage);
+
 module.exports = routes;

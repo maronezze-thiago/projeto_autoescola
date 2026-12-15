@@ -1,13 +1,16 @@
 require("dotenv").config();
+require("./database");
+
 const express = require("express");
 const routes = require("./routes");
-require("./database/index");
 
 const app = express();
 
 app.use(express.json());
 app.use(routes);
 
-app.listen(process.env.PORT, () => {
-  console.log("Server is on 🚀");
+const PORT = process.env.PORT || 3333;
+
+app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
 });
