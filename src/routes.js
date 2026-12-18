@@ -1,6 +1,7 @@
 const { Router } = require("express");
 const UserController = require("./app/controllers/UserController");
 const AuthenticationController = require("./app/controllers/AuthenticationController");
+const VeiculoController = require("./app/controllers/VeiculoController");
 
 const verifyJwt = require("./app/middlewares/authentication");
 const schemaValidator = require("./app/middlewares/schemaValidator");
@@ -23,8 +24,15 @@ routes.post(
   AuthenticationController.authenticate,
 );
 
+routes.post("/veiculos", VeiculoController.create);
+routes.get("/veiculos", VeiculoController.index);
+routes.get("/veiculos/:id", VeiculoController.show);
+
 // Rotas autenticadas (exigem Bearer Token)
 routes.use(verifyJwt);
+
+routes.put("/veiculos/:id", VeiculoController.update);
+routes.delete("/veiculos/:id", VeiculoController.delete);
 
 routes.get("/alunos/perfil", UserController.userProfile);
 routes.put("/alunos", UserController.update);

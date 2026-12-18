@@ -15,104 +15,100 @@ const ETAPAS = [
 
 class UserController {
   async create(req, res) {
-    const verifyUser = await Alunos.findOne({
+    const alunoExistente = await Alunos.findOne({
       where: {
         [Op.or]: [{ email: req.body.email }, { cpf: req.body.cpf }],
       },
     });
 
-    if (verifyUser) {
-      return res.status(400).json({ message: "User already exists" });
+    if (alunoExistente) {
+      return res.status(400).json({ message: "Aluno já cadastrado" });
     }
 
-    const user = await Alunos.create(req.body);
+    const aluno = await Alunos.create(req.body);
 
-    if (!user) {
-      return res.status(400).json({ message: "Failed to create a user" });
+    if (!aluno) {
+      return res.status(400).json({ message: "Falha ao cadastrar aluno" });
     }
 
-    return res.send({ message: "User create success!" });
+    return res.status(201).json({ message: "Aluno cadastrado com sucesso!" });
   }
 
   async update(req, res) {
     const {
       nome,
-      telefone,
       categoria_cnh,
       old_password,
       new_password,
       confirm_new_password,
     } = req.body;
 
-    const user = await Alunos.findOne({
+    const aluno = await Alunos.findOne({
       where: {
         id: req.userId,
       },
     });
 
-    if (!user) {
-      return res.status(400).json({ message: "User not exists!" });
+    if (!aluno) {
+      return res.status(400).json({ message: "Aluno não encontrado!" });
     }
 
-    let encryptedPassword = "";
+    let senhaCriptografada = "";
 
     if (old_password) {
-      if (!(await user.checkPassword(old_password))) {
-        return res
-          .status(400)
-          .json({ message: "Old password does not match!" });
+      if (!(await aluno.checkPassword(old_password))) {
+        return res.status(400).json({ message: "Senha atual não confere!" });
       }
 
       if (!new_password || !confirm_new_password) {
         return res.status(400).json({
-          message:
-            "We need a new password and confimed new password attributes",
+          message: "Informe a nova senha e a confirmação da nova senha",
         });
       }
 
       if (new_password !== confirm_new_password) {
         return res.status(400).json({
-          message: "New password and confirmed password does not match!",
+          message: "Nova senha e confirmação não conferem!",
         });
       }
 
-      encryptedPassword = await bcryptjs.hash(new_password, 8);
+      senhaCriptografada = await bcryptjs.hash(new_password, 8);
     }
 
     await Alunos.update(
       {
-        nome: nome || user.nome,
-        categoria_cnh: categoria_cnh || user.categoria_cnh,
-        password_hash: encryptedPassword || user.password_hash,
+        nome: nome || aluno.nome,
+        categoria_cnh: categoria_cnh || aluno.categoria_cnh,
+        password_hash: senhaCriptografada || aluno.password_hash,
       },
       {
-        where: { id: user.id },
+        where: { id: aluno.id },
       },
     );
 
-    return res.status(200).json({ message: "User update!" });
+    return res.status(200).json({ message: "Aluno atualizado!" });
   }
 
   async delete(req, res) {
-    const userToDelete = await Alunos.findOne({
+    const alunoParaRemover = await Alunos.findOne({
       where: {
         id: req.userId,
       },
     });
 
-    if (!userToDelete) {
-      return res.status(400).json({ message: "User not exists" });
+    if (!alunoParaRemover) {
+      return res.status(400).json({ message: "Aluno não encontrado" });
     }
 
     await Alunos.destroy({
       where: { id: req.userId },
     });
 
-    return res.status(200).json({ message: "User deleted" });
+    return res.status(200).json({ message: "Aluno removido" });
   }
 
   async userProfile(req, res) {
-    const user = await Alunos.findOne({
+    const aluno = await Alunos.findOne({
       attributes: [
         "id",
         "nome",
@@ -126,15 +122,15 @@ class UserController {
       },
     });
 
-    if (!user) {
-      return res.status(400).json({ message: "User not exists" });
+    if (!aluno) {
+      return res.status(400).json({ message: "Aluno não encontrado" });
     }
 
-    return res.status(200).json(user);
+    return res.status(200).json(aluno);
   }
 
   async trajectory(req, res) {
-    const user = await Alunos.findOne({
+    const aluno = await Alunos.findOne({
       attributes: ["id", "nome", "categoria_cnh", "etapa_atual"],
       where: { id: req.userId },
       include: [
@@ -143,33 +139,33 @@ class UserController {
       ],
     });
 
-    if (!user) {
-      return res.status(400).json({ message: "User not exists" });
+    if (!aluno) {
+      return res.status(400).json({ message: "Aluno não encontrado" });
     }
 
-    return res.status(200).json({ user, etapas: ETAPAS });
+    return res.status(200).json({ aluno, etapas: ETAPAS });
   }
 
   async advanceStage(req, res) {
-    const user = await Alunos.findOne({
+    const aluno = await Alunos.findOne({
       where: { id: req.userId },
     });
 
-    if (!user) {
-      return res.status(400).json({ message: "User not exists" });
+    if (!aluno) {
+      return res.status(400).json({ message: "Aluno não encontrado" });
     }
 
-    const idx = ETAPAS.indexOf(user.etapa_atual);
+    const idx = ETAPAS.indexOf(aluno.etapa_atual);
     const proximaEtapa =
       req.body.etapa_atual || ETAPAS[idx === -1 ? 1 : idx + 1];
 
     if (!proximaEtapa || !ETAPAS.includes(proximaEtapa)) {
-      return res.status(400).json({ message: "Invalid stage" });
+      return res.status(400).json({ message: "Etapa inválida" });
     }
 
     await Alunos.update(
       { etapa_atual: proximaEtapa },
-      { where: { id: user.id } },
+      { where: { id: aluno.id } },
     );
 
     return res.status(200).json({ etapa_atual: proximaEtapa });
